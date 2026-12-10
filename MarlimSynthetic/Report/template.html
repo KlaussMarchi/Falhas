@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dataset_marlim</title>
+<style>
+:root { --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #5f6670; --line: #e3e0d8; --accent: #b4441f; --accent-soft: #fbeee8; --wu: #2f6f9f; --wu-soft: #e8f1f8; --good: #1f7a4d; --code: #f3f1ec; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #16181b; --panel: #1d2024; --ink: #e8e6e1; --muted: #a0a6ad; --line: #3a3f46; --accent: #f08a5d; --accent-soft: #2e231d; --wu: #7fb3dc; --wu-soft: #1c2833; --good: #5cc48f; --code: #23272c; } }
+:root[data-theme="dark"] { --bg: #16181b; --panel: #1d2024; --ink: #e8e6e1; --muted: #a0a6ad; --line: #3a3f46; --accent: #f08a5d; --accent-soft: #2e231d; --wu: #7fb3dc; --wu-soft: #1c2833; --good: #5cc48f; --code: #23272c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1000px; margin: 0 auto; padding: 32px 16px 72px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.35rem; margin: 44px 0 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.sub { color: var(--muted); margin: 0; }
+h3 { font-size: 1.08rem; margin: 26px 0 8px; }
+.note { color: var(--muted); font-size: .9rem; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 0; font-size: .92rem; }
+nav a { color: var(--accent); text-decoration: none; }
+.box { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 14px 18px; margin: 20px 0; }
+.box ul { margin: 0; padding-left: 20px; }
+.box li { margin: 4px 0; }
+.wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; background: var(--code); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.best { color: var(--good); font-weight: 700; }
+figure { margin: 16px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+figure img { width: 100%; height: auto; display: block; border-radius: 4px; }
+figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+.diagram { margin: 16px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; }
+.diagram svg { width: 100%; min-width: 640px; height: auto; display: block; }
+.diagram text { fill: var(--ink); font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.diagram .t { font-weight: 700; font-size: 14px; }
+.diagram .m { fill: var(--muted); font-size: 12px; }
+.diagram .card { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.diagram .hot { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.diagram .wu { fill: var(--wu-soft); stroke: var(--wu); stroke-width: 1.5; }
+.diagram .num { fill: var(--accent); }
+.diagram .numt { fill: var(--bg); font-weight: 700; font-size: 13px; }
+.diagram .arrow { stroke: var(--muted); stroke-width: 1.8; fill: none; }
+.diagram .loop { stroke: var(--accent); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+.diagram .head { fill: var(--muted); }
+.diagram .headloop { fill: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .88rem; color: var(--muted); margin-top: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1.5px solid var(--line); background: var(--panel); }
+.legend .k-hot::before { background: var(--accent-soft); border-color: var(--accent); }
+.legend .k-wu::before { background: var(--wu-soft); border-color: var(--wu); }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: .85rem; line-height: 1.45; }
+details { margin: 12px 0; }
+summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+ol.steps { padding-left: 22px; }
+ol.steps li { margin: 6px 0; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 52px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>dataset_marlim</h1>
+<p class="sub">O dado sintético feito para o bloco Marlim: o que é, como foi feito e o que ele muda nas redes. Atualizado em <!-- valor: data -->.</p>
+<nav><a href="#caminho">O caminho</a><a href="#gerador">O gerador</a><a href="#dataset">O dataset</a><a href="#calibracao">A calibração</a><a href="#resultado">O resultado</a><a href="#licoes">As lições</a><a href="#usar">Como usar</a></nav>
+
+<div class="box"><ul>
+<li><b>O que é:</b> tiles sintéticos de 128³ com o perfil sísmico do Marlim em cada profundidade, em três regiões (raso, pacote brilhante, fundo). Desde 10/12 há cinco datasets padronizados: o <code>dataset_marlim</code> (220 tiles), o <code>dataset_marlim_1000</code> (1000, mesma proporção), o <code>dataset_marlim_wu</code> (110 do Marlim + 220 do Wu), o <code>dataset_marlim_wu_40</code> (330 do Marlim + 220 do Wu: 40% de Wu) e o <code>dataset_marlim_74</code> (220 do Marlim + 220 do Wu + 220 do 74).</li>
+<li><b>O que deu</b> o <code>dataset_marlim_wu_40</code> (modelos 141–151), contra a mesma rede treinada só no <code>dataset_wu</code>, no Marlim: a <code>resaceunet_grva_v2</code> de <!-- valor: grva_wu --> para <b><!-- valor: grva_final --></b>, a UNet do Wu de <!-- valor: unet_wu --> para <b><!-- valor: unet_final --></b>, o Plus de <!-- valor: plus_wu --> para <!-- valor: plus_final -->, a ResACEUnet do Zu de <!-- valor: zu_wu --> para <!-- valor: zu_final --> e a <code>dbrnet_v2</code> de <!-- valor: dbrnet_wu --> para <!-- valor: dbrnet_final --> (na V14 ela chegou a <!-- valor: dbrnet_v14 -->).</li>
+<li><b>O que falta:</b> a rodada padronizada (4 redes nos outros 4 datasets, no <code>Task/task.json</code>); e as falhas do pacote brilhante, onde as redes ainda acham menos do que treinadas só no Wu.</li>
+</ul></div>
+
+<h2 id="caminho">1. O caminho</h2>
+<p>Quatro etapas, com dois laços: a calibração ajusta o gerador sem treinar rede, e o treino diz o que mudar na versão seguinte.</p>
+<div class="diagram"><svg viewBox="0 0 960 300" role="img" aria-label="Do Marlim ao dataset: medir, gerar, calibrar e validar">
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="headloop" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="card" x="10" y="60" width="210" height="150" rx="10"/>
+<circle class="num" cx="34" cy="84" r="13"/><text class="numt" x="34" y="89" text-anchor="middle">1</text>
+<text class="t" x="54" y="89">Medir o Marlim</text>
+<text x="24" y="122">3 264 tiles reais</text>
+<text x="24" y="144">12 medidas por tile</text>
+<text x="24" y="166">curvas por profundidade</text>
+<text class="m" x="24" y="190">Profile/</text>
+<rect class="hot" x="255" y="60" width="210" height="150" rx="10"/>
+<circle class="num" cx="279" cy="84" r="13"/><text class="numt" x="279" y="89" text-anchor="middle">2</text>
+<text class="t" x="299" y="89">Gerar</text>
+<text x="269" y="122">tile = janela numa coluna</text>
+<text x="269" y="144">cada parâmetro segue</text>
+<text x="269" y="166">a curva do seu z</text>
+<text class="m" x="269" y="190">Generator/ (MarlimGenerator)</text>
+<rect class="card" x="500" y="60" width="210" height="150" rx="10"/>
+<circle class="num" cx="524" cy="84" r="13"/><text class="numt" x="524" y="89" text-anchor="middle">3</text>
+<text class="t" x="544" y="89">Calibrar sem rede</text>
+<text x="514" y="122">mede o sintético</text>
+<text x="514" y="144">compara no mesmo z</text>
+<text x="514" y="166">corrige cada curva</text>
+<text class="m" x="514" y="190">Calibration/</text>
+<rect class="card" x="745" y="60" width="205" height="150" rx="10"/>
+<circle class="num" cx="769" cy="84" r="13"/><text class="numt" x="769" y="89" text-anchor="middle">4</text>
+<text class="t" x="789" y="89">Validar treinando</text>
+<text x="759" y="122">sozinho e com o Wu</text>
+<text x="759" y="144">mesmos passos de treino</text>
+<text x="759" y="166">clDice contra o especialista</text>
+<text class="m" x="759" y="190">Train/, Task, Validation</text>
+<line class="arrow" x1="220" y1="135" x2="251" y2="135" marker-end="url(#a1)"/>
+<line class="arrow" x1="465" y1="135" x2="496" y2="135" marker-end="url(#a1)"/>
+<line class="arrow" x1="710" y1="135" x2="741" y2="135" marker-end="url(#a1)"/>
+<path class="loop" d="M605,60 C605,22 360,22 360,56" marker-end="url(#a2)"/>
+<text class="m" x="482" y="28" text-anchor="middle">12 rodadas, até as medidas baterem com as do Marlim</text>
+<path class="loop" d="M847,210 C847,272 360,272 360,214" marker-end="url(#a2)"/>
+<text class="m" x="604" y="290" text-anchor="middle">o erro por faixa de profundidade vira a próxima versão (V1 … V15)</text>
+</svg></div>
+<ol class="steps">
+<li><b>Medir:</b> cada tile real recebe 12 medidas (força do sinal, espessura das camadas, ruído, continuidade, curtose, mergulho…). Elas viram curvas por profundidade: o que o Marlim tem em cada z.</li>
+<li><b>Gerar:</b> o gerador sorteia uma profundidade e monta o tile como uma janela de 128 amostras naquela coluna do bloco.</li>
+<li><b>Calibrar:</b> gera um lote, mede, compara com o Marlim no mesmo z e corrige as curvas. Não treina rede, então cada rodada custa segundos.</li>
+<li><b>Validar:</b> treina as redes no mix com o Wu e mede quanto das falhas do especialista elas acham. A faixa de profundidade em que elas erram diz o que mudar no gerador.</li>
+</ol>
+
+<h2 id="gerador">2. O gerador</h2>
+<p>O <code>MarlimGenerator</code> é um <b>filho do <code>SyntheticGenerator</code></b> do projeto (o gerador do FaultSeg3D, Wu et al. 2019), que não foi alterado. Ele reaproveita o caminho físico e troca as etapas que o Marlim pede:</p>
+<div class="diagram"><svg viewBox="0 0 960 150" role="img" aria-label="As etapas do gerador: as herdadas e as trocadas">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="hot" x="6" y="20" width="140" height="110" rx="9"/><text class="t" x="76" y="46" text-anchor="middle">Coluna</text><text x="76" y="70" text-anchor="middle">profundidade</text><text x="76" y="88" text-anchor="middle">sorteada;</text><text x="76" y="106" text-anchor="middle">fundo do mar</text>
+<rect class="hot" x="166" y="20" width="140" height="110" rx="9"/><text class="t" x="236" y="46" text-anchor="middle">Refletividade</text><text x="236" y="70" text-anchor="middle">força e cauda</text><text x="236" y="88" text-anchor="middle">pela curva</text><text x="236" y="106" text-anchor="middle">do z</text>
+<rect class="wu" x="326" y="20" width="140" height="110" rx="9"/><text class="t" x="396" y="46" text-anchor="middle">Dobra</text><text x="396" y="70" text-anchor="middle">a do original,</text><text x="396" y="88" text-anchor="middle">com intensidade</text><text x="396" y="106" text-anchor="middle">por z</text>
+<rect class="wu" x="486" y="20" width="140" height="110" rx="9"/><text class="t" x="556" y="46" text-anchor="middle">Falhas</text><text x="556" y="70" text-anchor="middle">as do original;</text><text x="556" y="88" text-anchor="middle">quantas, rejeito</text><text x="556" y="106" text-anchor="middle">e mergulho por z</text>
+<rect class="hot" x="646" y="20" width="140" height="110" rx="9"/><text class="t" x="716" y="46" text-anchor="middle">Wavelet</text><text x="716" y="70" text-anchor="middle">Ricker com</text><text x="716" y="88" text-anchor="middle">período que</text><text x="716" y="106" text-anchor="middle">muda com o z</text>
+<rect class="hot" x="806" y="20" width="148" height="110" rx="9"/><text class="t" x="880" y="46" text-anchor="middle">Arcos e ruído</text><text x="880" y="70" text-anchor="middle">arcos de migração</text><text x="880" y="88" text-anchor="middle">sem rótulo; escala</text><text x="880" y="106" text-anchor="middle">[0, 1] do Marlim</text>
+<line class="arrow" x1="146" y1="75" x2="162" y2="75" marker-end="url(#a3)"/><line class="arrow" x1="306" y1="75" x2="322" y2="75" marker-end="url(#a3)"/><line class="arrow" x1="466" y1="75" x2="482" y2="75" marker-end="url(#a3)"/><line class="arrow" x1="626" y1="75" x2="642" y2="75" marker-end="url(#a3)"/><line class="arrow" x1="786" y1="75" x2="802" y2="75" marker-end="url(#a3)"/>
+</svg>
+<div class="legend"><span class="k-wu">herdada do SyntheticGenerator (o mesmo cálculo, parâmetros por profundidade)</span><span class="k-hot">nova ou trocada no MarlimGenerator</span></div></div>
+<p>A diferença central: no original, cada tile sorteia um conjunto único de valores. Aqui, <b>cada parâmetro é uma curva de 14 nós ao longo da profundidade</b> (z 150 … 1500), avaliada em cada z do tile. Por isso um tile que pega o fim de um regime e o começo de outro tem a transição dentro dele, como no bloco real.</p>
+<p>Um tile da zona média (z 576–704) passando pelas etapas, na mesma ordem e com os mesmos sorteios do gerador:</p>
+<!-- figura: MarlimSynthetic/files/figures/v15_processo.png | A inline central do tile em cada etapa. As etapas 1 a 4 estão em escala própria para mostrar a forma; a 5 já está na escala [0, 1] do Marlim. Na 6, o rótulo: as falhas cujo rejeito passa de 0,3 período local. -->
+
+<h2 id="dataset">3. O dataset: três regiões</h2>
+<div class="diagram"><svg viewBox="0 0 960 330" role="img" aria-label="As regiões do Marlim por profundidade e o que o sintético tem em cada uma">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<text class="t" x="20" y="22">Marlim real (profundidade z)</text>
+<text class="t" x="420" y="22">dataset_marlim (220 tiles; o _1000 na mesma proporção)</text>
+<rect class="card" x="20" y="36" width="250" height="54"/><text x="34" y="60">água, fundo do mar,</text><text x="34" y="78">camadas finas</text>
+<rect class="card" x="20" y="90" width="250" height="78"/><text x="34" y="124">zona caótica (clinoformas)</text>
+<rect class="card" x="20" y="168" width="250" height="60" style="stroke-width:3"/><text x="34" y="194">pacote brilhante, saturado</text><text class="m" x="34" y="212">z 850–1150</text>
+<rect class="card" x="20" y="228" width="250" height="84"/><text x="34" y="262">fundo fraco, com eventos retos</text><text x="34" y="280">de ~45° que não são falha</text>
+<text class="m" x="278" y="44">0</text><text class="m" x="278" y="174">850</text><text class="m" x="278" y="234">1150</text><text class="m" x="278" y="316">1600</text>
+<rect class="hot" x="420" y="36" width="520" height="132" rx="9"/><text class="t" x="436" y="62">raso e zona média · 130 tiles (59%)</text><text x="436" y="86">centro em z 64–800, parâmetros calibrados (V7)</text><text x="436" y="108">falhas com rótulo, mergulho de 55–80°, rejeito de 0,6–2,5 períodos</text><text class="m" x="436" y="132">é onde o sintético do Marlim mais ensina: as redes ganham cobertura e precisão aqui</text>
+<rect class="wu" x="420" y="168" width="520" height="60" rx="9"/><text class="t" x="436" y="192">pacote brilhante · 33 tiles (15%)</text><text x="436" y="214">falhas como as do Wu: rejeito de 1,5–3,5 períodos, 68–82°, cortando a inline</text>
+<rect class="hot" x="420" y="228" width="520" height="84" rx="9"/><text class="t" x="436" y="254">fundo · 57 tiles (26%), sem falhas</text><text x="436" y="276">só os arcos de migração: o fundo vira exemplo de "aqui não se marca"</text><text class="m" x="436" y="298">com falhas aqui, algumas redes marcavam os eventos de 45° do fundo real</text>
+<line class="arrow" x1="300" y1="102" x2="414" y2="102" marker-end="url(#a4)"/><line class="arrow" x1="300" y1="198" x2="414" y2="198" marker-end="url(#a4)"/><line class="arrow" x1="300" y1="270" x2="414" y2="270" marker-end="url(#a4)"/>
+</svg></div>
+<p>Lado a lado, na mesma profundidade: o Marlim real (patch 1200), o sintético gerado ali com os parâmetros da região daquela profundidade, e um tile do <code>dataset_wu</code>, que não tem profundidade (o mesmo tipo de tile em todas as linhas):</p>
+<!-- figura: MarlimSynthetic/files/figures/v15_comparacao.png | A inline central de cada tile de 128³, na escala [0, 1] que a rede recebe; em vermelho, o rótulo das falhas (o Marlim real não tem rótulo no tile: o especialista anotou só uma inline por patch). Na primeira linha, o fundo do mar do sintético foi posto na profundidade do do tile real. -->
+<h3>Como cada tile é sorteado</h3>
+<ul>
+<li><b>A região não é sorteada:</b> eu fixo quantos tiles cada uma recebe (59% raso, 26% fundo, 15% pacote brilhante, nos <code>regions_v15_220.json</code> e <code>regions_v15_1000.json</code>). Os arquivos saem em sequência: primeiro todos do raso, depois o fundo, depois o pacote brilhante.</li>
+<li><b>Dentro da região, tudo é sorteado tile a tile</b>, cada um com a sua semente (tile <i>i</i> = 20261205 + <i>i</i>): o centro do tile cai em qualquer z da faixa da região, com a mesma chance. As curvas ainda sobem ou descem até 50 amostras, e período, força, ruído, dobra e falhas vêm das curvas no z daquele tile.</li>
+<li><b>Quantas falhas</b>: o gerador sorteia de 1 a 4 falhas e multiplica pela curva de falhas no z do centro. Perto do fundo do mar ela vale 0,45, e o tile fica com 0 ou 1 falha. Na zona média (z 450–850) vale 1,3–2, com 2 a 9 falhas. No fundo (abaixo de z 1250) vale 0, e o tile não tem falha.</li>
+<li><b>Os tiles calmos não são uma região à parte.</b> Saem de três lugares: do fundo, que não tem falha nenhuma de propósito; dos tiles do raso com o centro perto do fundo do mar (z 64–400, quase metade do raso), que têm água em cima e 0 ou 1 falha; e das falhas pequenas demais para ganhar rótulo (rejeito abaixo do limiar de visibilidade). Somando tudo, cerca de 4 em cada 10 tiles do dataset saem sem rótulo (última linha da tabela).</li>
+</ul>
+<!-- tabela: regioes -->
+<p class="note">Falhas sorteadas: 2 000 sorteios do gerador com os parâmetros de cada região. Tiles com rótulo: os do <code>dataset_marlim</code> de 220 que têm pelo menos um voxel de falha.</p>
+
+<h3>Os cinco datasets</h3>
+<ul>
+<li><code>dataset_marlim</code>: os 220 tiles acima.</li>
+<li><code>dataset_marlim_1000</code>: 1000 tiles com a mesma receita e as mesmas proporções (591 raso, 258 fundo, 151 pacote brilhante).</li>
+<li><code>dataset_marlim_wu</code>: 110 do <code>dataset_marlim</code> (um a cada dois, para manter as proporções das regiões) e os 220 do <code>dataset_wu</code>.</li>
+<li><code>dataset_marlim_wu_40</code>: 330 do <code>dataset_marlim_1000</code> (um a cada três: ~195 raso, ~85 fundo, ~50 pacote brilhante) e os 220 do <code>dataset_wu</code>, 550 tiles com 40% de Wu nos lotes, a proporção em que as redes passaram o Wu no Marlim.</li>
+<li><code>dataset_marlim_74</code>: os 220 do <code>dataset_marlim</code>, os 220 do <code>dataset_wu</code> e os 220 do <code>dataset_74</code>.</li>
+</ul>
+
+<h2 id="calibracao">4. Como os parâmetros foram achados</h2>
+<ol class="steps">
+<li><b>As curvas-alvo</b> saem dos 3 264 tiles reais dos quatro patches: o desvio, o período, o ruído, a dobra e a curtose que o Marlim tem em cada profundidade.</li>
+<li><b>Cada curva tem a sua medida</b>: amplitude → desvio, período → período, ruído → aspereza lateral, dobra → mergulho dos refletores, cauda → curtose, falhas → falhas por 128 traços.</li>
+<li><b>Em cada rodada</b> o gerador faz 24 tiles por faixa de profundidade. O erro de cada tile corrige os nós vizinhos do z dele (no máximo ×0,67 a ×1,5 por rodada). São 12 rodadas, e o resultado é a média das 6 últimas.</li>
+<li><b>O realismo</b> é conferido por um classificador que tenta separar tiles reais de sintéticos (0,5 = não consegue). Ele separa o <code>dataset_wu</code> com 1,00 e o sintético calibrado com 0,63; Marlim contra Marlim dá 0,47.</li>
+</ol>
+<p>A anotação do especialista não entra em nenhuma dessas contas: ela só serve de régua depois. O rejeito das falhas, o borrão e as regiões não saem da calibração. Eles vieram das versões treinadas (V1 a V15), cada uma testando uma hipótese.</p>
+
+<h2 id="resultado">5. O resultado</h2>
+<p class="note">A coluna <code>dataset_marlim_wu_40</code> são os modelos 141–151, treinados nessa composição (330 tiles da V15 sorteados antes, mesma receita e proporções) com 40 épocas, os passos do <code>model_1</code>. A V14 e os outros testes estão em <code>Documents/Backups/MarlimSynthetic</code>. A rodada padronizada vai acrescentar os outros datasets.</p>
+<p>A nota é o clDice entre o que a rede marca e o traço do especialista, na inline anotada dos patches 1200, 1300, 1400 e 2600, com a mesma quantidade de marcas para todo modelo. O especialista anotou só as falhas principais: a nota é baixa para todos e serve para comparar.</p>
+<!-- tabela: redes -->
+<details><summary>As predições da melhor rede no patch 1200</summary>
+<!-- predicao: resaceunet_grva_v2 | 1200 -->
+</details>
+
+<h2 id="licoes">6. As lições</h2>
+<ul>
+<li><b>Sozinho, o sintético do bloco não basta.</b> Quem ensina as falhas do pacote brilhante é o dado do Wu: o certo é o mix, com ~40% de Wu nos lotes.</li>
+<li><b>O sintético não deve ensinar o que o bloco não tem.</b> Falhas no fundo fizeram as redes marcar os eventos de 45° do fundo real, e o fundo sem falhas resolveu. No pacote brilhante, só falhas parecidas com as do Wu.</li>
+<li><b>Treinar mais não resolve:</b> 3× os passos no <code>dataset_wu</code> pioram o Marlim, porque a rede decora o sintético.</li>
+<li><b>O ruído é grande:</b> trocar só a semente ou a divisão dos dados muda a nota em ±0,03. Com um treino por rede, diferenças menores que isso entre datasets não decidem nada.</li>
+</ul>
+
+<h2 id="usar">7. Como usar e regerar</h2>
+<pre>conda activate torch-gpu
+cd MarlimSynthetic
+python run.py gerar --name dataset_marlim --regions files/calibration/regions_v15_220.json         # 220 tiles (~30 min na CPU)
+python run.py gerar --name dataset_marlim_1000 --regions files/calibration/regions_v15_1000.json   # 1000 tiles (~2,5 h na CPU)
+python run.py mix --name dataset_marlim_wu                                                         # os mixes juntam os DataBase.csv
+python run.py mix --name dataset_marlim_74
+python run.py mix --name dataset_marlim_wu_40
+python run.py readme                                                                               # refaz esta página</pre>
+<p>A rodada padronizada (as 4 redes nos 4 datasets, na receita das comparações do <code>dataset_wu</code>: 100 épocas) está no <code>Task/task.json</code>, com cópia em <code>Documents/Reference/aux/tasks/marlim_padrao.json</code>. Cada <code>regions_v15_*.json</code> diz quantos tiles, quais parâmetros e qual faixa de profundidade cada região usa. Para outro bloco (F3, Iracema), troca-se a fonte dos tiles reais na etapa 1 e recalibra-se.</p>
+<details><summary>Os parâmetros de cada região</summary>
+<!-- tabela: parametros -->
+<!-- json: Dataset/dataset_marlim/synthetic.json -->
+</details>
+<details><summary>As versões, em uma linha cada</summary>
+<ul>
+<li><b>V1–V4</b>: calibração por profundidade; sobe o raso, perde o pacote brilhante e o fundo.</li>
+<li><b>V5</b>: borrão lateral fraco (a falha corta seco): precisão maior na UNet.</li>
+<li><b>V7</b>: rejeito maior e rótulo só na falha visível: a melhor para a dbrnet_v2 e a UNet juntas; vira a base.</li>
+<li><b>V8–V9</b>: sem arcos de migração: nenhuma passa o Wu sozinha.</li>
+<li><b>Mixes da V7</b>: com 18% de Wu todas as redes ficam em ~0,20; com 40%, a UNet vai a 0,221.</li>
+<li><b>V10–V12</b>: sem o fundo ou com arcos mais fortes: piora, ou não se confirma na rodada oficial.</li>
+<li><b>V13</b>: fundo sem falhas: acaba a marcação no fundo.</li>
+<li><b>V14</b>: sem tiles no pacote brilhante: a dbrnet_v2 vai a <!-- valor: dbrnet_v14 --> e a UNet a <!-- valor: unet_v14 -->.</li>
+<li><b>V15</b> (a receita atual): a V14 mais tiles no pacote brilhante com falhas tipo Wu: quatro redes passam o Wu; a dbrnet_v2 não. Desde 10/12 em 220 e 1000 tiles.</li>
+</ul>
+<p>Os detalhes de cada versão estão no <code>MarlimSynthetic/README.md</code>.</p>
+</details>
+
+<footer>Gerado por <code>MarlimSynthetic/run.py readme</code> a partir de <code>MarlimSynthetic/Report/template.html</code>. Estado e próximos passos: <code>MarlimSynthetic/RESULTS.md</code>.</footer>
+</main>
+</body>
+</html>

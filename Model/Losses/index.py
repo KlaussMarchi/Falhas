@@ -108,6 +108,25 @@ class BalancedBCELoss(nn.Module):
             cost = F.binary_cross_entropy_with_logits(logits, target, pos_weight=beta / (1 - beta), reduction='none')
             return (cost * (1 - beta)).mean()
 
+# CE-DICE BALANCEADA DO FAULTSEG3D PLUS (LI, WU ET AL., 2024, EQS. 7, 9 E 10): L = gamma*Dice + (1 - gamma)*BCE BALANCEADA, gamma = 0,95. O DICE É O DA EQ. 9
+# (1 - 2*sum(p*y) / (sum(p) + sum(y)), SOMAS NO LOTE INTEIRO, COM O 1e-7 DO dice_coef DOS AUTORES) E A BCE É A bce_balanced DAQUI. A EQ. 7 SOMA OS VOXELS; AQUI É A
+# MÉDIA, PORQUE COM A SOMA DE MILHÕES DE VOXELS OS 5% DA BCE APAGARIAM O DICE. A cebdice DO train.py DO PLUS NÃO FOI PUBLICADA: A ESCALA ENTRE OS DOIS TERMOS É SUPOSIÇÃO
+class BalancedCEDiceLoss(nn.Module):
+    GAMMA  = 0.95
+    SMOOTH = 1e-7
+
+    def __init__(self, multiclass=False):
+        super().__init__()
+        self.ce = BalancedBCELoss(multiclass=multiclass)
+
+    def forward(self, logits, target):
+        with torch.amp.autocast('cuda', enabled=False):
+            probs  = torch.sigmoid(logits.float())
+            target = target.float().view_as(probs)
+            dice   = 1 - (2 * (probs * target).sum() + self.SMOOTH) / (probs.sum() + target.sum() + self.SMOOTH)
+            return self.GAMMA * dice + (1 - self.GAMMA) * self.ce(logits, target)
+
+
 # DICE SUAVIZADO DO MACNN (GAO ET AL., 2022, EQ. 7): L = 1 - (2*sum(p*g) + 1) / (sum(p) + sum(g) + 1).
 # A soma e global sobre o lote inteiro, como no artigo, e o suavizador e 1 (nao 1e-5)
 class SmoothDiceLoss(nn.Module):
@@ -238,6 +257,7 @@ class Losses:
         'tversky': TverskyLoss,
         'dice_focal_cldice': DiceFocalClDiceLoss,
         'bce_balanced': BalancedBCELoss,
+        'ce_dice_balanced': BalancedCEDiceLoss,
     }
 
     def __new__(cls, name, multiclass=False):

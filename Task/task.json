@@ -1,402 +1,376 @@
 [
     {
         "network": "unet_wu_z",
-        "dataset": "dataset_wu",
+        "dataset": "dataset_marlim",
         "img_size": null,
         "scaling": "percentile",
         "lr": 0.0001,
-        "loss": "dice_ce",
+        "loss": "bce_balanced",
         "batch_size": 2,
         "scheduler": "constant",
         "dropout": 0.0,
         "epochs": 100,
         "patience": 100,
         "num_filters": 16,
-        "trial": 0
+        "trials": [
+            0
+        ]
     },
     {
-        "network": "dbrnet",
-        "dataset": "dataset_zu",
+        "network": "resaceunet_zu",
+        "dataset": "dataset_marlim",
         "img_size": null,
-        "scaling": "normalize",
-        "lr": 0.001,
-        "loss": "dice_ce",
-        "batch_size": 4,
-        "scheduler": "cosine",
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
         "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
         "num_filters": 16,
-        "ema": false,
-        "amp": true,
-        "epochs": 200,
-        "patience": 200,
-        "n_trials": 1,
-        "augmentations": {
-            "n_aug": 1,
-            "contrast": {
-                "prob": 0.2,
-                "gamma": [
-                    0.9,
-                    1.1
-                ]
-            },
-            "rotate90": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "flip": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "rotate": {
-                "prob": 0.2,
-                "angle": 0.25,
-                "planes": [
-                    [
-                        1,
-                        2
-                    ],
-                    [
-                        0,
-                        1
-                    ]
-                ]
-            },
-            "smooth": {
-                "prob": 0.1,
-                "sigma": [
-                    0.25,
-                    1.5
-                ]
-            },
-            "noise": {
-                "prob": 0.2,
-                "std": 0.03
-            },
-            "crop": {
-                "size": [
-                    96,
-                    96,
-                    96
-                ],
-                "pos": 1,
-                "neg": 1,
-                "overlap": 0.5,
-                "mode": "gaussian"
-            }
-        }
+        "trials": [
+            0
+        ]
     },
     {
-        "network": "resaceunet_grva_2",
-        "dataset": "dataset_zu",
+        "network": "dbrnet_v2",
+        "dataset": "dataset_marlim_wu",
         "img_size": null,
-        "scaling": "normalize",
-        "lr": 0.001,
-        "loss": "dice_ce",
-        "batch_size": 4,
-        "scheduler": "cosine",
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
         "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
         "num_filters": 16,
-        "ema": false,
-        "amp": true,
-        "epochs": 200,
-        "patience": 200,
-        "n_trials": 1,
-        "augmentations": {
-            "n_aug": 1,
-            "contrast": {
-                "prob": 0.2,
-                "gamma": [
-                    0.9,
-                    1.1
-                ]
-            },
-            "rotate90": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "flip": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "rotate": {
-                "prob": 0.2,
-                "angle": 0.25,
-                "planes": [
-                    [
-                        1,
-                        2
-                    ],
-                    [
-                        0,
-                        1
-                    ]
-                ]
-            },
-            "smooth": {
-                "prob": 0.1,
-                "sigma": [
-                    0.25,
-                    1.5
-                ]
-            },
-            "noise": {
-                "prob": 0.2,
-                "std": 0.03
-            },
-            "crop": {
-                "size": [
-                    96,
-                    96,
-                    96
-                ],
-                "pos": 1,
-                "neg": 1,
-                "overlap": 0.5,
-                "mode": "gaussian"
-            }
-        }
+        "trials": [
+            0
+        ]
     },
     {
-        "network": "resaceunet_grva",
-        "dataset": "dataset_zu",
+        "network": "resaceunet_grva_v2",
+        "dataset": "dataset_marlim_wu",
         "img_size": null,
-        "scaling": "normalize",
-        "lr": 0.001,
-        "loss": "dice_ce",
-        "batch_size": 4,
-        "scheduler": "cosine",
-        "dropout": 0.0,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "epochs": 100,
+        "patience": 100,
         "num_filters": 16,
-        "ema": false,
-        "amp": true,
-        "epochs": 200,
-        "patience": 200,
-        "n_trials": 1,
-        "augmentations": {
-            "n_aug": 1,
-            "contrast": {
-                "prob": 0.2,
-                "gamma": [
-                    0.9,
-                    1.1
-                ]
-            },
-            "rotate90": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "flip": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "rotate": {
-                "prob": 0.2,
-                "angle": 0.25,
-                "planes": [
-                    [
-                        1,
-                        2
-                    ],
-                    [
-                        0,
-                        1
-                    ]
-                ]
-            },
-            "smooth": {
-                "prob": 0.1,
-                "sigma": [
-                    0.25,
-                    1.5
-                ]
-            },
-            "noise": {
-                "prob": 0.2,
-                "std": 0.03
-            },
-            "crop": {
-                "size": [
-                    96,
-                    96,
-                    96
-                ],
-                "pos": 1,
-                "neg": 1,
-                "overlap": 0.5,
-                "mode": "gaussian"
-            }
-        }
+        "dropout": 0.0,
+        "trials": [
+            0
+        ]
     },
     {
         "network": "unet_wu_z",
-        "dataset": "dataset_zu",
+        "dataset": "dataset_marlim_wu",
         "img_size": null,
-        "scaling": "normalize",
-        "lr": 0.001,
-        "loss": "dice_ce",
-        "batch_size": 8,
-        "scheduler": "cosine",
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
         "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
         "num_filters": 16,
-        "ema": false,
-        "amp": true,
-        "epochs": 200,
-        "patience": 200,
-        "n_trials": 1,
-        "augmentations": {
-            "n_aug": 1,
-            "contrast": {
-                "prob": 0.2,
-                "gamma": [
-                    0.9,
-                    1.1
-                ]
-            },
-            "rotate90": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "flip": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "rotate": {
-                "prob": 0.2,
-                "angle": 0.25,
-                "planes": [
-                    [
-                        1,
-                        2
-                    ],
-                    [
-                        0,
-                        1
-                    ]
-                ]
-            },
-            "smooth": {
-                "prob": 0.1,
-                "sigma": [
-                    0.25,
-                    1.5
-                ]
-            },
-            "noise": {
-                "prob": 0.2,
-                "std": 0.03
-            },
-            "crop": {
-                "size": [
-                    96,
-                    96,
-                    96
-                ],
-                "pos": 1,
-                "neg": 1,
-                "overlap": 0.5,
-                "mode": "gaussian"
-            }
-        }
+        "trials": [
+            0
+        ]
     },
     {
-        "network": "macnn",
-        "dataset": "dataset_zu",
+        "network": "resaceunet_zu",
+        "dataset": "dataset_marlim_wu",
         "img_size": null,
-        "scaling": "normalize",
-        "lr": 0.001,
-        "loss": "dice_ce",
-        "batch_size": 4,
-        "scheduler": "cosine",
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
         "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
         "num_filters": 16,
-        "ema": false,
-        "amp": true,
-        "epochs": 200,
-        "patience": 200,
-        "n_trials": 1,
-        "augmentations": {
-            "n_aug": 1,
-            "contrast": {
-                "prob": 0.2,
-                "gamma": [
-                    0.9,
-                    1.1
-                ]
-            },
-            "rotate90": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "flip": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "rotate": {
-                "prob": 0.2,
-                "angle": 0.25,
-                "planes": [
-                    [
-                        1,
-                        2
-                    ],
-                    [
-                        0,
-                        1
-                    ]
-                ]
-            },
-            "smooth": {
-                "prob": 0.1,
-                "sigma": [
-                    0.25,
-                    1.5
-                ]
-            },
-            "noise": {
-                "prob": 0.2,
-                "std": 0.03
-            },
-            "crop": {
-                "size": [
-                    96,
-                    96,
-                    96
-                ],
-                "pos": 1,
-                "neg": 1,
-                "overlap": 0.5,
-                "mode": "gaussian"
-            }
-        }
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "dbrnet_v2",
+        "dataset": "dataset_marlim_74",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "resaceunet_grva_v2",
+        "dataset": "dataset_marlim_74",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "dropout": 0.0,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "unet_wu_z",
+        "dataset": "dataset_marlim_74",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "resaceunet_zu",
+        "dataset": "dataset_marlim_74",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "dbrnet_v2",
+        "dataset": "dataset_marlim_1000",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "resaceunet_grva_v2",
+        "dataset": "dataset_marlim_1000",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "dropout": 0.0,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "unet_wu_z",
+        "dataset": "dataset_marlim_1000",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "resaceunet_zu",
+        "dataset": "dataset_marlim_1000",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "dbrnet_v2",
+        "dataset": "dataset_marlim",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "dice_focal",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "resaceunet_grva_v2",
+        "dataset": "dataset_marlim",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "dice_focal",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "dbrnet_v2",
+        "dataset": "dataset_marlim_wu",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "dice_focal",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "resaceunet_grva_v2",
+        "dataset": "dataset_marlim_wu",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "dice_focal",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "dbrnet_v2",
+        "dataset": "dataset_marlim_74",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "dice_focal",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "resaceunet_grva_v2",
+        "dataset": "dataset_marlim_74",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "dice_focal",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "dbrnet_v2",
+        "dataset": "dataset_marlim_1000",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "dice_focal",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
+    },
+    {
+        "network": "resaceunet_grva_v2",
+        "dataset": "dataset_marlim_1000",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "dice_focal",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trials": [
+            0
+        ]
     }
 ]

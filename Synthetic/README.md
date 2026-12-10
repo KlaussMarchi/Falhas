@@ -69,7 +69,8 @@ L-SHADE: compara os candidatos, gera a próxima geração e repete
 - **Objetivo (27/11):** o clDice com tolerância de 3 amostras no orçamento igual (`Model/Metrics/ClDice`, a métrica geral do
   `Documents/REPORT.html`) em três lugares: as 20 validações do Wu contra o rótulo (`dataset_wu_val`, os volumes 200–219 do `dataset_wu`),
   o F3_wu contra o modelo do artigo do Wu e a inline anotada dos patches 1200 e 1300 do Marlim contra o especialista. Cada um entra com o peso
-  do `WEIGHTS` (0,2 para o sintético, âncora com rótulo exato; 0,4 para o F3_wu; 0,4 para o Marlim), dividido pelo da **referência**. Os
+  do `WEIGHTS` (desde 01/12: 0,6 para o sintético do Wu, que garante copiar bem os dados dele; 0,3 para o Marlim; 0,1 para o F3_wu), dividido pelo da **referência**. O
+  sintético do Wu tem piso (`FLOOR` 0,95): até 95% da referência ele puxa a nota, dali em diante não rende mais e quem decide é o Marlim. Os
   patches 1400 e 2600 ficam de prova, fora do objetivo.
 - **Referência: os dados do Wu.** O mesmo proxy treinado nos 200 volumes de treino do Wu (`dataset_wu_treino`, os volumes 0–199), com duas
   sementes: vale 1, e o melhor candidato tem de passar dela por mais de 2σ. Nem ela nem os candidatos veem as 20 validações no treino. Os dois
@@ -119,11 +120,11 @@ Cada faixa otimizada vira dois genes, **centro** e **largura**, então nunca sai
    tile gerado, a régua dos três clDice com a `model_1` do `Model/Backup`).
 3. **Calibração do proxy:** a referência, o proxy nos 200 volumes de treino do Wu com duas sementes. A média dela em cada lugar é o
    denominador do objetivo e o desvio do objetivo entre as duas é o ruído σ de uma avaliação. Diferença menor que 2σ entre candidatos é empate.
-4. **Otimizador da natureza:** L-SHADE com população 8 e 150 gerações, ou seja, 1 200 avaliações, ~2,5 a 3 semanas de GPU (o notebook
+4. **Otimizador da natureza:** L-SHADE com população 25 e 16 gerações, ou seja, 400 avaliações, ~5 dias de GPU (o notebook
    imprime a estimativa depois da calibração).
 5. **Progresso:** lido do disco, roda a qualquer momento. O objetivo por candidato, o melhor até ali e o Marlim de ajuste contra o de prova.
-6. **Confirmação dos melhores:** os `TOP` melhores (3 no teste, 5 na campanha) treinam de novo com outras duas sementes; vale a média do
-   objetivo, ao lado do Marlim de prova. Depois, as **imagens do melhor**: um tile dele ao lado de um volume do Wu e as predições da referência
+6. **Confirmação dos melhores:** os 5 melhores treinam de novo com as sementes 1, 2 e 3, cada uma em 200 tiles novos; a medida da busca não entra, porque
+   a do melhor de muitos sai inflada. Vale a média do objetivo, com o sintético do Wu acima do piso, ao lado do Marlim de prova. Depois, as **imagens do melhor**: um tile dele ao lado de um volume do Wu e as predições da referência
    e do melhor no F3_wu e nos patches 1200 e 2600.
 7. **Dataset final:** o melhor confirmado vira `Dataset/dataset_grva` (`fast = False`) e os parâmetros vão para `files/best.json`.
 

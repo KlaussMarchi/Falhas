@@ -23,6 +23,8 @@ conda activate torch-gpu           # ou: conda run -n torch-gpu python ...
   papermill, com a saída em `Task/logs/<nome>_out.ipynb`. No fim da rodada, roda o `Model/3 - Predict.ipynb` só nos
   modelos que ela gravou (uma cópia com a lista trocada por parâmetro): a matriz de confusão, a acurácia, a ROC e as outras
   métricas de teste vão para o `test.<dataset>` do `info.json` de cada um. O kernel é `python3`, que resolve para o do `torch-gpu`.
+  Cada trial que grava o modelo sai do `task.json` (a rodada interrompida fica com os `trials` que faltam e os modelos já feitos em `trained`),
+  e a rodada inteira sai depois do `3 - Predict`: se parar no meio, rodar `python index.py` de novo continua de onde parou.
 - **Um notebook só:** abra no Jupyter/VS Code com o kernel `torch-gpu`, ou
   `papermill <nb> /tmp/out.ipynb -k python3 --cwd <pasta do nb>` — todo caminho dentro de um notebook é relativo à
   **pasta dele**, então o `cwd` errado quebra tudo.
@@ -66,10 +68,10 @@ Os estágios trocam **arquivos**, nunca variáveis, e cada um lê o que o anteri
      26/11; o original em `files/prompt_original`). Os `1 - Profile`/`2 - Calibration`, o `Regions/` e o `files/experiments/`
      da calibração por medida de 10–11/2026 saíram (estão no histórico do git).
    - **`Synthetic/Analysis.ipynb` (26/11): otimização das faixas do gerador pelo L-SHADE do `Nature`.** Cada candidato
-     gera 200 tiles em `Dataset/dataset_syntest` (sementes iguais para todos: tile i = 121958 + i), roda o `Format.ipynb` da
+     gera 200 tiles em `Dataset/dataset_syntest` (a pasta foi apagada em 09/12: para retomar, recriar com uma cópia do `Format.ipynb` do `dataset_74`) (sementes iguais para todos: tile i = 121958 + i), roda o `Format.ipynb` da
      pasta (cópia do do `dataset_74`, que só é lido), treina um proxy pelo `Model/1 - Model.ipynb` (`unet_wu_z`, receita do Wu,
      30 épocas, AMP, EMA). O objetivo (27/11) é o clDice (`Model/Metrics/ClDice`) em três lugares, somado com os pesos `WEIGHTS`
-     (0,2 / 0,4 / 0,4): as 20 validações do Wu contra o rótulo (`SyntheticScore`, em `sintetico`), o F3_wu contra o modelo do artigo
+     (desde 01/12: sintético 0,6, F3_wu 0,1, Marlim 0,3, com piso `FLOOR` de 95% da referência no sintético do Wu: acima dele só o Marlim e o F3_wu decidem; pop 25 × 16 gerações; a confirmação usa sementes e tiles novos): as 20 validações do Wu contra o rótulo (`SyntheticScore`, em `sintetico`), o F3_wu contra o modelo do artigo
      do Wu e os patches 1200/1300 do Marlim contra o especialista (`BlockScore`, em `blocos`; 1400/2600 de prova). Cada termo é dividido
      pelo da referência: o mesmo proxy treinado nos 200 volumes de treino do Wu (o `dataset_74` não é régua: o usuário o considera ruim).
      `Dataset/dataset_wu_treino` (volumes 0–199) e `Dataset/dataset_wu_val` (200–219) são só o `DataBase.csv` filtrado do `dataset_wu`,
@@ -97,8 +99,8 @@ Os estágios trocam **arquivos**, nunca variáveis, e cada um lê o que o anteri
    param com erro se ela não bater com a rodada. O `marlim_opt` é `'normalize'` desde 17/11/2026: 495 tiles do
    `SyntheticGenerator` em dois regimes, 220 na configuração do `dataset_74` (com o `gain`/`clip` que dão o contraste e
    a saturação do bloco) e 275 calibrados no Marlim, sem rótulo nas falhas menores; o `README.md` da pasta tem a receita
-   e os números (a versão anterior, calma, está em `Synthetic/files/experiments/marlim_opt_calma`). O `dataset_marlim`
-   (275 tiles, `'normalize'`) é só o regime calibrado no Marlim (a configuração C5), gravado pelo `2 - Calibration`. O `dataset_74_wu` não tem `images/` próprios: junta os do `dataset_74` e do `dataset_wu` e roda,
+   e os números (a versão anterior, calma, está em `Synthetic/files/experiments/marlim_opt_calma`). Os `dataset_marlim*`
+   são do `MarlimSynthetic/` (item 8b). O `dataset_74_wu` não tem `images/` próprios: junta os do `dataset_74` e do `dataset_wu` e roda,
    por papermill, o `Format` da fonte que não estiver no `scaling` da rodada (no percentil, cada fonte com o seu). Os
    modelos salvos antes de 06/10/2026 têm `scaling: "percentile"`. O Marlim continua no p01/p99 do próprio bloco;
    medido: a `dbrnet` treinada com percentil perde só 0,005 de IoU no dado com min-max. O `dataset_zu` é o `200-20.zip` que os
@@ -107,8 +109,9 @@ Os estágios trocam **arquivos**, nunca variáveis, e cada um lê o que o anteri
 3. **`Task/info.json`** é a configuração única da rodada (`network`, `dataset`, `img_size`, `lr`, `loss`, `batch_size`,
    `scheduler`, `dropout`, `num_filters`, `ema`, `n_trials`, opcionais `epochs`, `patience`, `amp`, `scaling` e
    `augmentations`), lida como `OPTIONS`.
-4. **`Model/1 - Model.ipynb`** — o treino. Split fixo (`random_state=42`) com ~4,5% para validação e ~4,5% para teste
-   (220 tiles dão 200/10/10), `CustomDataset`, `Trainer` (clip de gradiente,
+4. **`Model/1 - Model.ipynb`** — o treino. Split com `random_state = 42 + trial` (desde 10/12: cada trial tem a sua divisão; o trial 0
+   segue com a de antes; o `seed` vai para o `division` e o `3 - Predict` refaz o teste com ele, 42 nos modelos antigos) com ~4,5% para
+   validação e ~4,5% para teste (220 tiles dão 200/10/10), `CustomDataset`, `Trainer` (clip de gradiente,
    `plateau` = `ReduceLROnPlateau` por época, `cosine` = aquecimento 1e-6 → `lr` em 10 épocas e cosseno até 1e-7 a cada
    batch (a agenda da ResACEUnet), `constant` (ou outro nome) = `lr` fixo, como o Adam 1e-4 do FaultSeg3D, `ModelEMA` do
    `Model/EMA/` quando `ema` é true, progresso
@@ -178,9 +181,47 @@ Os estágios trocam **arquivos**, nunca variáveis, e cada um lê o que o anteri
       `lsrtde`, e delega `update()`/`portrait()`/`info()`; `n_gaussian > 1` não combina com `memory`.
     - `Problem` traduz `{variável: {'type', 'bounds'}}` em genoma; um objetivo `nan` vira penalidade.
     - `Memory` persiste `state.npz`/`best.json`/`history.json`, a cada `Memory.EVERY` gerações (padrão 10).
+8b. **`MarlimSynthetic/`** (03–05/12) — o sintético dedicado a um bloco real, hoje o Marlim; o método vale para outro bloco trocando a
+    fonte dos tiles reais. O `README.md` da pasta tem o plano, as medidas, as versões V1–V9 e os resultados.
+    - Módulos: `Profile/` (`TileProfile`: 12 medidas por tile; `BlockTiles` corta os tiles reais de um bloco em cache), `Generator/` (`MarlimGenerator`, subclasse do `SyntheticGenerator`, que não muda),
+      `Calibration/`, `Detector/`, `Train/`, `Figures/`, `Report/` (o relatório enxuto do dataset, num arquivo só, gravado em `MarlimSynthetic/REPORT.html`
+      (só nele desde 10/12): o texto e os esquemas em SVG moram no `Report/template.html` e os marcadores `<!-- figura|tabela|json|valor|predicao: ... -->` viram figura embutida e números lidos dos resultados) e `run.py`.
+    - `MarlimGenerator`: cada tile é uma janela numa coluna do bloco. Curvas por profundidade em 14 nós guiam período, amplitude, arcos, ruído,
+      dobra, cauda dos refletores, quantidade de falhas, rejeito e ganho aleatório. A saída sai já na escala [0, 1] do bloco, com a água em
+      0,5026. As chaves `blurSignal`, `arcHatch` e `lensCurve` reproduzem versões antigas.
+    - `Calibration/`: casa as medidas por profundidade sem treinar. Cada tile é comparado com a curva do Marlim na profundidade efetiva dele,
+      com passo decrescente e média de Polyak. A densidade de falhas é contada só na rocha, e `twoSample` é o C2ST.
+    - `run.py`: subcomandos `perfil`, `calibrar`, `realismo`, `fidelidade`, `gerar`, `mix`, `treinar` (receita do model_1 com os mesmos
+      passos, gravando em `files/runs`), `nota`, `comparar`, `juntar` (um mix de experimento em `files/datasets`) e `readme` (refaz o README.html). Tudo o que grava vai para `files/`, fora do git.
+    - Datasets (padronizados em 10/12, todos na receita da V15: as três regiões de `files/calibration/regions_v15.json` (raso z 64–800 com a V7,
+      fundo z 1200–1536 sem falhas, pacote brilhante z 850–1150 com falhas tipo Wu) na proporção 59/26/15%, pelo `run.py gerar --regions`):
+      `dataset_marlim` (220 tiles, `regions_v15_220.json`), `dataset_marlim_1000` (1000, `regions_v15_1000.json`), e os mixes
+      `dataset_marlim_wu` (110 do Marlim, um a cada dois para manter as regiões, + os 220 do Wu), `dataset_marlim_wu_40` (330 do `_1000`, um a
+      cada três, + os 220 do Wu: 40% de Wu, o antigo `dataset_wu_marlim`) e `dataset_marlim_74` (220 + 220 do Wu + 220 do 74). A rodada das 4 redes (`dbrnet_v2`, `resaceunet_grva_v2`, `unet_wu_z`, `resaceunet_zu`) nos 4, na receita das comparações do
+      `dataset_wu` (100 épocas, trial 0), está no `Task/task.json` (cópia em `aux/tasks/marlim_padrao.json`); no fim dele, as duas v2 nos 4 com
+      a `dice_focal` no lugar da `bce_balanced` (o resto igual), para ver se ela melhora. Desde 10/12 só a semente 0 conta (os modelos com `trial` > 0 foram apagados do `Model/Backup` e do
+      `Validation`). Os modelos do `dataset_marlim_wu_40` são os 141, 144, 147 e 151 (V15, 330 tiles sorteados antes, 40 épocas: os passos do `model_1`), de volta ao `Model/Backup`; por isso os novos
+      começam no 152 e, no `Validation`, os 152–157 antigos (V15 só Marlim e 74 + Wu + Marlim) saem antes de entrarem os novos. Os outros testes
+      (102–140, 150 e 152–157: V7 a V15, com o `dataset_marlim` de 1000 ou 330 tiles, 17–22 épocas nos de 1000) estão em
+      `Documents/Backups/MarlimSynthetic` (sem `predicted.npy`; nos logs dos blocos, grupo `MarlimSynthetic`); os de 1000 são da V7/V12 e não
+      valem como `dataset_marlim_1000`. O `dataset_74_wu_marlim` aponta para o `dataset_marlim` de 330 e não vale mais.
+      Os mixes só têm o `Format`, que junta os `DataBase.csv` das fontes (`run.py mix --name`). Experimentos de mix ficam em `MarlimSynthetic/files/datasets/`
+      (`run.py gerar --root`, `juntar`).
+    - Resultado (05/12, confirmado com sementes): sozinho, o `dataset_marlim` não passa o `dataset_wu`. O mix `dataset_marlim_wu` leva todas
+      as redes a ~0,20 no Marlim. A UNet do Wu sobe de 0,168 para 0,202 (3 sementes) e a Zu de 0,128 para 0,196; o Plus empata (0,207 contra
+      0,203); a `dbrnet_v2` (0,199 ± 0,034 contra 0,206) e a `resaceunet_grva_v2` (0,194 contra 0,206) não melhoram. No mix a `dbrnet_v2`
+      varia muito entre sementes (0,233, 0,200, 0,165). O pacote brilhante (z 850–1150) perde sensibilidade porque o Wu, que o ensina, vira 18%
+      dos lotes. Com 40% de Wu (`dataset_marlim330_wu`, 06/12, modelos 115–120) a UNet do Wu vai a 0,221 ± 0,009 (F3_wu 0,685) e a `dbrnet_v2`
+      empata (0,202 ± 0,031). Treinar mais não resolve (3× os passos: 0,189 no `dataset_wu`; 0,241, 0,222 e 0,143 no mix). As sementes ruins
+      gastam um terço do orçamento nos eventos de ~45° do fundo (z > 1150), e os tiles sintéticos do pacote brilhante ensinam a falha errada.
+      A V14 (sem tiles no pacote brilhante, fundo sem falhas, 40% de Wu) resolve: na rodada oficial a `dbrnet_v2` vai a 0,223 ± 0,004 (as 3
+      acima do `dataset_wu`) e a UNet do Wu a 0,235 ± 0,023, com o F3_wu igual. O treino é determinístico (repetir dá ±0,004), mas a nota
+      varia ±0,03 com a semente e a divisão: uma versão só é adotada depois da rodada oficial (a V12 caiu nela). Na V15 (rodada oficial, 10/12)
+      passam o Wu a `resaceunet_grva_v2` (0,248), a UNet do Wu (0,224), o Plus (0,217) e o Zu (0,198), e a `dbrnet_v2` cai (0,188). O estado e
+      os próximos passos estão no `MarlimSynthetic/RESULTS.md`.
 9. **`Documents/Backups/<campanha>/model_N/`** (`Dissertacao`, `Marcia`, `Multiscale`) guarda modelos de campanhas
     anteriores no formato de `Model/Backup`, com as figuras dos blocos em `outputs/`; os notebooks dos blocos trocam a
-    pasta pelo `BASE_PATH`. O relatório geral é o `Documents/REPORT.html`; o 3D dos blocos, a pasta `Validation/` (gerada sob pedido).
+    pasta pelo `BASE_PATH`. O relatório geral é o `Validation/REPORT.html`; o 3D dos blocos, a própria pasta `Validation/` (gerada sob pedido).
 10. **`Documents/Reference/`** (fora do git) é a validação contra os dois artigos, rodando o código dos autores:
     - `projeto_wu/code` (o `faultSeg` do Wu, ambiente `~/envs/wu-tf`, sempre por `~/envs/wu-tf/bin/wupython`: TF 2.21 +
       `tf_keras`) e `projeto_zu/code` (a ResACEUnet, ambiente `~/envs/zu`); os scripts acrescentados (`train_ref.py`,
@@ -199,8 +240,9 @@ Os estágios trocam **arquivos**, nunca variáveis, e cada um lê o que o anteri
       e o IoU nas validações do Wu (200–219) que cada modelo não viu (`aux/logs/sintetico.csv`); `aux/metricas_sinteticas.py` (CPU) mede no teste
       sintético as candidatas a métrica de escolha (AP, F1 com tolerância, clDice, continuidade) para a correlação com os blocos no README; `aux/ablacao.sh` + `ablacao_pos.sh` é a ablação
       perda × otimizador (UNet do Wu/`dataset_wu` e MACNN/`dataset_74`), treinada em `aux/controle/model_3..6`.
-    - Relatórios: `aux/readme_task.py` refaz o `Documents/REPORT.html`, um arquivo só e sem dependência (só os modelos do `Model/Backup`
-      com o Wu e o Zu como régua; textos em `aux/readme_task_textos.json`), sem 3D. O 3D dos blocos é a pasta `Validation/` da raiz
+    - Relatórios: `aux/readme_task.py` refaz o `Validation/REPORT.html`, um arquivo só e sem dependência (só os modelos do `Model/Backup`
+      com o Wu e o Zu como régua; textos em `aux/readme_task_textos.json`), sem 3D. O item 2 (as redes v2, por que a normalização atrapalha e as predições lado a lado) é a seção `item2` do
+      REPORT, feita pelo `itemTwo()` do `aux/report_novas.py`; os números de "seção N" dentro de um link saem da âncora, então uma seção nova não desnumera o texto (o antigo `NETWORK.html` foi juntado a ele em 03/12). O 3D dos blocos é a pasta `Validation/` da raiz
       (no `.gitignore`), gerada só sob pedido do usuário por `aux/validation.py` para os modelos do `MODELS` no topo dele: `index.html`,
       `src/index.js` (o visualizador, cuja fonte mora em `aux/validation/` e é copiada a cada rodada), `blocks/<bloco>/` (a sísmica) e
       `results/<modelo>/` (`info.json` reduzido com a legenda e as predições); zipada, abre em qualquer computador sem internet. O
@@ -223,30 +265,43 @@ Os estágios trocam **arquivos**, nunca variáveis, e cada um lê o que o anteri
   `Synthetic/utils.formatAxis` faz o mesmo para visualizar. Os tiles reais (os `.dat` dos blocos e as regiões) são
   `(inline, z, xline)`, o mesmo arranjo.
 - **Nova rede:** arquivo em `Model/Network/types/X.py`, import e um `if` em `ModelNetwork.get()` com uma linha
-  MAIÚSCULA citando a origem; o nome usado ali é o que vai em `Task/info.json`. Hoje: `unet_3d`, `dbrnet`,
-  `segresnet`, `resaceunet_grva`, `resaceunet_wu` (a `ResACEUNet2` atual do repositório dos autores),
-  `resaceunet_zu` (a do artigo, 3 estágios, do primeiro commit), `resaceunet_grva_2` (26/11: a híbrida, esqueleto e entrada em z da
-  `unet_wu_z`, pares residuais e os blocos ACE do Zu nos níveis 1/4 e 1/8, presa à janela do treino; 14,9 M com nf 16), `macnn`, `fault_seg_net`, `nru_net`, `fault_edge_former`,
-  `nra_sanet`, `unet_wu` (a UNet do FaultSeg3D, sem normalização, igual ao `fseg-70` do Wu) e `unet_wu_z` (a mesma com a
-  entrada `[0, 1]` do percentil levada de volta à escala z). A `dbrnet` é a antiga `unet3d_v2`: um `info.json` com o nome
-  velho só carrega trocando o nome.
-  O `ensemble` (`types/Ensemble.py`) não treina: é a média das probabilidades de várias redes prontas (`members` no
-  `model` do `info.json`), elevada a `power` (o ponto de operação) e com espelhos laterais opcionais (`flips`). Roda nos
-  notebooks dos blocos como qualquer `model_N`; quem monta é o `checks/make_ensemble.py` da campanha.
+  MAIÚSCULA citando a origem; o nome usado ali é o que vai em `Task/info.json`. Hoje (desde a limpeza de 04/12, só redes com modelo no
+  `Model/Backup`):
+  - `dbrnet` (a antiga `unet3d_v2`: um `info.json` com o nome velho só carrega trocando o nome) e `dbrnet_notnorm` (01/12: o mesmo
+    arquivo com `batchnorm=False`);
+  - `dbrnet_v2` (a nossa rede final, fechada em 03/12: `types/DBRNetV2.py`, `model_54`/`57`/`58` no `dataset_wu`, `92`–`94` nos datasets
+    do item 3; a `dbrnet` original não se toca; as 27 edições testadas estão no `aux/protocolo_rede.md`, o código delas em `aux/arquivo_redes/`);
+  - `resaceunet_grva` e os controles `resaceunet_grva_notnorm` e `resaceunet_grva_batchnorm` (03/12: cada GroupNorm trocado só pela
+    escala e deslocamento por canal, ou pelo BatchNorm3d, por `swapNorm`);
+  - `resaceunet_grva_v2` (03/12, `types/ResACEUnetV2.py`: a `resaceunet_grva` sem GroupNorm nem LayerNorm, atenção por cosseno, entrada
+    em z e as duas leituras no z da `dbrnet_v2`; `model_95`/`98`/`99` no `dataset_wu`, `100` no 74 e `101` no mix);
+  - `resaceunet_zu` (a do artigo, 3 estágios, do primeiro commit) e `resaceunet_grva_2` (26/11: a híbrida, esqueleto e entrada em z da
+    `unet_wu_z`, pares residuais e os blocos ACE do Zu nos níveis 1/4 e 1/8; 14,9 M com nf 16);
+  - `macnn`, `faultseg_plus` (a UNet do FaultSeg3D Plus, transpilada do Keras dos autores em `Documents/Reference/projeto_wu_plus`, com a
+    entrada em z da `unet_wu_z`) e `unet_wu_z` (a UNet do FaultSeg3D, sem normalização, com a entrada `[0, 1]` do percentil levada de volta à
+    escala z).
+
+  Em 09/12, a pedido do usuário, saíram do `Model/Backup` (e do `Validation`) todos os modelos das variantes que não são v2: `dbrnet`,
+  `dbrnet_notnorm`, `resaceunet_grva`, `resaceunet_grva_notnorm`, `resaceunet_grva_batchnorm` e `resaceunet_grva_2` (o código delas continua
+  no `ModelNetwork`); ficam a `dbrnet_v2`, a `resaceunet_grva_v2`, a `resaceunet_zu`, a `macnn`, o Plus e a UNet do Wu. Saíram também os
+  modelos do `dataset_regions` (32, 63, 74, 93), que não é mais usado.
+  Saíram em 04/12: `unet_3d`, `segresnet`, `unet_wu`, `ensemble` e as da campanha Multiscale e da Marcia (`resaceunet_wu`,
+  `fault_seg_net`, `nru_net`, `fault_edge_former`, `nra_sanet`). O código e o `index.py` de antes estão em
+  `aux/arquivo_redes/04-12_limpeza/` (o `LEIAME.md` de lá diz como voltar a carregar um modelo antigo).
 - **Nova loss:** classe em `Model/Losses/index.py` e entrada em `Losses.options` (`cross_entropy`, `dice_focal`,
-  `dice_ce`, `focal`, `smooth_dice`, `compound`, `tversky`, `dice_focal_cldice`, `bce_balanced` — a BCE balanceada do
+  `dice_ce`, `focal`, `smooth_dice`, `compound`, `tversky`, `dice_focal_cldice`, `ce_dice_balanced` — a CE-Dice do FaultSeg3D Plus —, `bce_balanced` — a BCE balanceada do
   FaultSeg3D). Toda loss força `float32` fora do autocast. No MONAI 1.5.2 o termo
   focal do `DiceFocalLoss` é sempre sigmoide, mesmo no caso multiclasse — considere isso antes de comparar campanhas
   `dice_focal`.
 - **Aumentação:** só pelo `augmentations` do `info.json` (`null`/ausente = tiles do `Format` como estão, bit a bit igual
-  ao pipeline sem ela). `Model/Transforms/index.py` reproduz o `build_data.py` da ResACEUnet (as chaves `contrast` (gamma),
-  `rotate90`, `flip`, `rotate`, `smooth`, `noise` e `crop` (recorte falha/fundo); chave fora de `Transforms.OPTIONS`
+  ao pipeline sem ela). `Model/Augmentation/index.py` reproduz o `build_data.py` da ResACEUnet (as chaves `contrast` (gamma),
+  `rotate90`, `flip`, `rotate`, `smooth`, `noise` e `crop` (recorte falha/fundo), mais `stretch` (estira um eixo, por padrão o z, de um fator ≥ 1: as duas taxas de amostragem do FaultSeg3D Plus); chave fora de `Augmentation.OPTIONS`
   levanta erro) mais o `zoom` isotrópico (fator ≥ 1, para cobrir o período de 17–25 px
   das falhas do Marlim) e o `gain` (o desvio do tile multiplicado por um fator sorteado: a rede sem normalização passa a
   aceitar o contraste menor com que os blocos chegam pelo p01/p99), sorteado no `DataLoader` com semente `(42 + trial, época, índice)`,
   na ordem do JSON e só no treino; `n_aug` (padrão 1, como nos autores) é quantas variações de cada tile entram por
   época. Os eixos do config são os nossos `(x, z, y)`: giros e flips em `[0, 2]`. Com `crop`, a
-  rede é montada na janela e o `Trainer`/`3 - Predict` predizem o tile inteiro por `Transforms.infer` (janela deslizante).
+  rede é montada na janela e o `Trainer`/`3 - Predict` predizem o tile inteiro por `Augmentation.infer` (janela deslizante).
 - **Pool por `fork` depois de cv2:** notebook que usa cv2 no processo principal e depois cria pool por `fork` chama
   `cv2.setNumThreads(1)` na primeira célula — sem isso os filhos travam em futex e o `pool.map` espera para sempre.
 - **Idioma:** identificadores em inglês e `camelCase`; comentários, markdown, títulos de gráfico, commits e relatórios

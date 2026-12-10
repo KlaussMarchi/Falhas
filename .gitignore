@@ -7,8 +7,10 @@
 *.npz
 *.jpeg
 *.pkl
-Documents/Reference
+*.png
+Documents/
 Synthetic/files/
 Blocks/*/files/cache/view3d/
 **/view3d.html
 Validation/
+MarlimSynthetic/files/

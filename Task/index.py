@@ -1,10 +1,15 @@
 import papermill as pm
 import nbformat
+from traitlets.config import Config
 from pathlib import Path
 import os, re, json, sys
 
 sys.path.append('..')
 from Dataset.index import Normalization
+
+
+# O KERNEL CONVERSA PELO TCP LOCAL CIFRADO COM CurveZMQ (O python3 DECLARA SUPORTE): SEM ISSO O ipykernel 7 AVISA QUE O TCP VAI SEM CRIPTOGRAFIA
+ENCRYPTION = Config({'KernelManager': {'transport_encryption': 'auto'}})
 
 
 def execute(path, parameters=None, cwd=None):
@@ -16,7 +21,7 @@ def execute(path, parameters=None, cwd=None):
     out = os.path.join('logs', f'{name}_out{ext}')
 
     try:
-        pm.execute_notebook(path, out, parameters=parameters or {}, kernel_name='python3', log_output=True, progress_bar=True, cwd=str(cwd or dir_path))
+        pm.execute_notebook(path, out, parameters=parameters or {}, kernel_name='python3', log_output=True, progress_bar=True, cwd=str(cwd or dir_path), config=ENCRYPTION)
     except Exception as e:
         print(f'Error executing {path}: {e}')
 
@@ -39,42 +44,61 @@ def predict(models):
     os.remove('logs/3 - Predict.ipynb')
 
 
+# GRAVA NO task.json SÓ O QUE FALTA TREINAR (DE UMA VEZ, PARA UMA INTERRUPÇÃO NUNCA DEIXAR O ARQUIVO PELA METADE): DEPOIS DE PARAR, BASTA RODAR DE NOVO
+def save(pending):
+    Path('task.tmp').write_text(json.dumps(pending, ensure_ascii=False, indent=4), encoding='utf-8')
+    os.replace('task.tmp', 'task.json')
+
+
 with open('task.json', 'r') as file:
     tasks = json.load(file)
+
+left = []    # AS RODADAS QUE FICARAM COM ALGUM TRIAL POR FAZER
 
 for i, task in enumerate(tasks):
     print(f'\n\nRodada {i+1}/{len(tasks)}')
 
+    # O QUE O task.json GUARDA DE UMA RODADA INTERROMPIDA: OS TRIALS QUE FALTAM E OS MODELOS QUE ELA JÁ GRAVOU (SEM ELAS, A RODADA INTEIRA)
+    trials  = list(task.pop('trials', range(int(task.get('n_trials') or 1))))
+    trained = task.pop('trained', [])
+
     with open('info.json', 'w') as file:
         file.write(json.dumps(task, ensure_ascii=False, indent=4))
 
-    with open('info.json', 'r') as file:
-        info = json.load(file)
-
-    print('info: ', info)
-    dataset  = info.get('dataset')
+    print('info: ', task)
+    dataset  = task.get('dataset')
     database = f"../Dataset/{dataset}/DataBase.csv"
     print(dataset)
 
     # O Format SÓ É PULADO QUANDO O DataBase.csv JÁ ESTÁ NO ESCALONAMENTO QUE A RODADA PEDE (SEM A COLUNA, É O MIN-MAX)
-    formatted = os.path.exists(database) and Normalization.read(database) == info.get('scaling', Normalization.DEFAULT)
-    n_trials  = int(info.get('n_trials') or 1)
+    formatted = os.path.exists(database) and Normalization.read(database) == task.get('scaling', Normalization.DEFAULT)
 
-    if formatted and info.get('img_size') is None:
+    if formatted and task.get('img_size') is None:
         print(f'Format pulado: {database} ja existe')
     else:
         execute(f"../Dataset/{dataset}/Format.ipynb")
 
-    before = getModels()
+    # CADA TRIAL QUE GRAVA O MODELO SAI DO task.json; O QUE DER ERRO (SEM MODELO NOVO) FICA PARA A PRÓXIMA
+    pending = list(trials)
 
-    for trial in range(n_trials):
-        print(f'\nTrial {trial+1}/{n_trials}')
+    for k, trial in enumerate(trials):
+        print(f'\nTrial {k+1}/{len(trials)} (semente {42 + trial})')
+        before = getModels()
 
         with open('info.json', 'w') as file:
             file.write(json.dumps({**task, 'trial': trial}, ensure_ascii=False, indent=4))
 
         execute("../Model/1 - Model.ipynb")
+        new = sorted(getModels() - before, key=lambda name: int(name.split('_')[1]))
 
-    trained = sorted(getModels() - before, key=lambda name: int(name.split('_')[1]))
+        if new:
+            pending.remove(trial)
+            trained += new
+
+        save(left + [{**task, 'trials': pending, 'trained': trained}] + tasks[i+1:])
+
     if trained:
         predict(trained)
+
+    left += [{**task, 'trials': pending}] if pending else []
+    save(left + tasks[i+1:])

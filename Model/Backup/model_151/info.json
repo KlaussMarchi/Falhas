@@ -1,0 +1,71 @@
+{
+    "trainer": {
+        "path": "model_151",
+        "loss": "bce_balanced",
+        "scheduler": "constant",
+        "epochs": 40,
+        "batch_size": 2,
+        "ema": false,
+        "trial": 0,
+        "val_iou": 0.5119270086288452,
+        "test_iou": 0.5329882502555847
+    },
+    "processing": {
+        "network": "resaceunet_zu",
+        "dataset": "dataset_marlim_wu_40",
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "num_filters": 16,
+        "epochs": 40,
+        "patience": 40,
+        "trial": 0
+    },
+    "division": {
+        "val_size": 0.047619047619047616,
+        "test_size": 0.045454545454545456,
+        "n_images": {
+            "total": 550,
+            "train": 500,
+            "val": 25,
+            "test": 25
+        }
+    },
+    "model": {
+        "network": "resaceunet_zu",
+        "img_size": [
+            128,
+            128,
+            128
+        ],
+        "classes": 1,
+        "channels": 1,
+        "dropout": 0.0,
+        "num_filters": 16,
+        "lr": 0.0001
+    },
+    "iou": {
+        "mean": 0.5329882502555847
+    },
+    "test": {
+        "dataset_marlim_wu_40": {
+            "tiles": 25,
+            "scaling": "percentile",
+            "accuracy": 0.9612959289550781,
+            "precision": 0.5993268328484452,
+            "recall": 0.8280345963108233,
+            "iou": 0.5329871947121803,
+            "f1": 0.6953576605866549,
+            "auc": 0.972445051887267,
+            "tp": 2315872,
+            "fp": 1548250,
+            "fn": 480958,
+            "tn": 48083720,
+            "timestamp": "10/12/26 01:47:09"
+        }
+    }
+}
