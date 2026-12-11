@@ -13,6 +13,10 @@
     "processing": {
         "network": "nra_sanet",
         "dataset": "dataset_74_wu",
+        "data_filter": {
+            "dataset_74": 110,
+            "dataset_wu": 220
+        },
         "img_size": null,
         "scaling": "normalize",
         "lr": 0.001,

@@ -12,6 +12,10 @@
     "processing": {
         "network": "dbrnet",
         "dataset": "dataset_74_wu",
+        "data_filter": {
+            "dataset_74": 220,
+            "dataset_wu": 220
+        },
         "img_size": null,
         "scaling": "percentile",
         "lr": 0.001,

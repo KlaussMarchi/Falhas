@@ -1,91 +1,30 @@
 {
     "trainer": {
         "path": "model_24",
-        "loss": "dice_ce",
-        "scheduler": "cosine",
-        "epochs": 200,
-        "batch_size": 8,
+        "loss": "bce_balanced",
+        "scheduler": "constant",
+        "epochs": 100,
+        "batch_size": 2,
         "ema": false,
         "trial": 0,
-        "val_iou": 0.7454478740692139,
-        "test_iou": 0.7476601004600525
+        "val_iou": 0.5619755983352661,
+        "test_iou": 0.5655720233917236
     },
     "processing": {
-        "network": "unet_wu_z",
-        "dataset": "dataset_zu",
+        "network": "resaceunet_grva_v2",
+        "dataset": "dataset_74",
+        "data_filter": null,
         "img_size": null,
-        "scaling": "normalize",
-        "lr": 0.001,
-        "loss": "dice_ce",
-        "batch_size": 8,
-        "scheduler": "cosine",
-        "dropout": 0.0,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "epochs": 100,
+        "patience": 100,
         "num_filters": 16,
-        "ema": false,
+        "dropout": 0.0,
         "amp": true,
-        "epochs": 200,
-        "patience": 200,
-        "n_trials": 1,
-        "augmentations": {
-            "n_aug": 1,
-            "contrast": {
-                "prob": 0.2,
-                "gamma": [
-                    0.9,
-                    1.1
-                ]
-            },
-            "rotate90": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "flip": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "rotate": {
-                "prob": 0.2,
-                "angle": 0.25,
-                "planes": [
-                    [
-                        1,
-                        2
-                    ],
-                    [
-                        0,
-                        1
-                    ]
-                ]
-            },
-            "smooth": {
-                "prob": 0.1,
-                "sigma": [
-                    0.25,
-                    1.5
-                ]
-            },
-            "noise": {
-                "prob": 0.2,
-                "std": 0.03
-            },
-            "crop": {
-                "size": [
-                    96,
-                    96,
-                    96
-                ],
-                "pos": 1,
-                "neg": 1,
-                "overlap": 0.5,
-                "mode": "gaussian"
-            }
-        },
         "trial": 0
     },
     "division": {
@@ -99,36 +38,36 @@
         }
     },
     "model": {
-        "network": "unet_wu_z",
+        "network": "resaceunet_grva_v2",
         "img_size": [
-            96,
-            96,
-            96
+            128,
+            128,
+            128
         ],
         "classes": 1,
         "channels": 1,
         "dropout": 0.0,
         "num_filters": 16,
-        "lr": 0.001
+        "lr": 0.0001
     },
     "iou": {
-        "mean": 0.7476601004600525
+        "mean": 0.5655720233917236
     },
     "test": {
-        "dataset_zu": {
+        "dataset_74": {
             "tiles": 10,
-            "scaling": "normalize",
-            "accuracy": 0.9784255027770996,
-            "precision": 0.8447359018807574,
-            "recall": 0.8667732647794965,
-            "iou": 0.7476600904173857,
-            "f1": 0.8556127069753311,
-            "auc": 0.9910869792126396,
-            "tp": 1340568,
-            "fp": 246399,
-            "fn": 206051,
-            "tn": 19178502,
-            "timestamp": "27/11/26 15:29:49"
+            "scaling": "percentile",
+            "accuracy": 0.9539710998535156,
+            "precision": 0.6684759279068617,
+            "recall": 0.7860548640782711,
+            "iou": 0.5655737483584623,
+            "f1": 0.72251307094473,
+            "auc": 0.962773454900186,
+            "tp": 1256706,
+            "fp": 623251,
+            "fn": 342045,
+            "tn": 18749518,
+            "timestamp": "04/12/26 04:31:12"
         }
     }
 }

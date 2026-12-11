@@ -14,6 +14,7 @@
     "processing": {
         "network": "nru_net",
         "dataset": "dataset_74",
+        "data_filter": null,
         "img_size": null,
         "scaling": "percentile",
         "lr": 0.0001,

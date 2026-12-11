@@ -7,12 +7,13 @@
         "batch_size": 2,
         "ema": false,
         "trial": 0,
-        "val_iou": 0.6332177519798279,
-        "test_iou": 0.5909129977226257
+        "val_iou": 0.5211355686187744,
+        "test_iou": 0.5465490221977234
     },
     "processing": {
-        "network": "unet_wu_z",
-        "dataset": "dataset_74_wu",
+        "network": "resaceunet_zu",
+        "dataset": "dataset_marlim",
+        "data_filter": 220,
         "img_size": null,
         "scaling": "percentile",
         "lr": 0.0001,
@@ -23,20 +24,20 @@
         "epochs": 100,
         "patience": 100,
         "num_filters": 16,
-        "trial": 0
+        "trial": 0,
+        "database": "Dataset/dataset_marlim/DataBase.csv"
     },
     "division": {
-        "val_size": 0.047619047619047616,
-        "test_size": 0.045454545454545456,
+        "seed": 42,
         "n_images": {
-            "total": 330,
-            "train": 300,
-            "val": 15,
-            "test": 15
+            "total": 220,
+            "train": 200,
+            "val": 10,
+            "test": 10
         }
     },
     "model": {
-        "network": "unet_wu_z",
+        "network": "resaceunet_zu",
         "img_size": [
             128,
             128,
@@ -49,23 +50,23 @@
         "lr": 0.0001
     },
     "iou": {
-        "mean": 0.5909129977226257
+        "mean": 0.5465490221977234
     },
     "test": {
-        "dataset_74_wu": {
-            "tiles": 15,
+        "dataset_marlim": {
+            "tiles": 10,
             "scaling": "percentile",
-            "accuracy": 0.9597942034403483,
-            "precision": 0.6355175103123589,
-            "recall": 0.893838332490994,
-            "iou": 0.5909148100505516,
-            "f1": 0.7428616621298223,
-            "auc": 0.9786393715722711,
-            "tp": 1826926,
-            "fp": 1047780,
-            "fn": 216985,
-            "tn": 28365589,
-            "timestamp": "29/11/26 22:26:36"
+            "accuracy": 0.9841810703277588,
+            "precision": 0.6029864610948749,
+            "recall": 0.85378566105741,
+            "iou": 0.5465477861627139,
+            "f1": 0.7067971530563635,
+            "auc": 0.9865931582820213,
+            "tp": 399856,
+            "fp": 263270,
+            "fn": 68477,
+            "tn": 20239917,
+            "timestamp": "11/12/26 01:54:24"
         }
     }
 }

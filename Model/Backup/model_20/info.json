@@ -1,42 +1,46 @@
 {
     "trainer": {
         "path": "model_20",
-        "loss": "dice_ce",
+        "loss": "bce_balanced",
         "scheduler": "constant",
         "epochs": 100,
         "batch_size": 2,
         "ema": false,
         "trial": 0,
-        "val_iou": 0.6440197825431824,
-        "test_iou": 0.6046313643455505
+        "val_iou": 0.6476162075996399,
+        "test_iou": 0.591495156288147
     },
     "processing": {
-        "network": "unet_wu_z",
-        "dataset": "dataset_wu",
+        "network": "resaceunet_zu",
+        "dataset": "dataset_74_wu",
+        "data_filter": {
+            "dataset_74": 110,
+            "dataset_wu": 220
+        },
         "img_size": null,
         "scaling": "percentile",
         "lr": 0.0001,
-        "loss": "dice_ce",
+        "loss": "bce_balanced",
         "batch_size": 2,
         "scheduler": "constant",
-        "dropout": 0.0,
         "epochs": 100,
         "patience": 100,
         "num_filters": 16,
+        "dropout": 0.0,
         "trial": 0
     },
     "division": {
         "val_size": 0.047619047619047616,
         "test_size": 0.045454545454545456,
         "n_images": {
-            "total": 220,
-            "train": 200,
-            "val": 10,
-            "test": 10
+            "total": 330,
+            "train": 300,
+            "val": 15,
+            "test": 15
         }
     },
     "model": {
-        "network": "unet_wu_z",
+        "network": "resaceunet_zu",
         "img_size": [
             128,
             128,
@@ -49,23 +53,23 @@
         "lr": 0.0001
     },
     "iou": {
-        "mean": 0.6046313643455505
+        "mean": 0.591495156288147
     },
     "test": {
-        "dataset_wu": {
-            "tiles": 10,
+        "dataset_74_wu": {
+            "tiles": 15,
             "scaling": "percentile",
-            "accuracy": 0.9667087078094483,
-            "precision": 0.7522104877516081,
-            "recall": 0.7549983063779896,
-            "iou": 0.6046236509207548,
-            "f1": 0.7536018188113001,
-            "auc": 0.9761329943133847,
-            "tp": 1067665,
-            "fp": 351705,
-            "fn": 346464,
-            "tn": 19205686,
-            "timestamp": "27/11/26 11:21:02"
+            "accuracy": 0.9640540440877279,
+            "precision": 0.6933466981221964,
+            "recall": 0.8010568953344838,
+            "iou": 0.5914952434041136,
+            "f1": 0.7433201523605443,
+            "auc": 0.969032901839241,
+            "tp": 1637289,
+            "fp": 724140,
+            "fn": 406622,
+            "tn": 28689229,
+            "timestamp": "02/12/26 10:08:09"
         }
     }
 }

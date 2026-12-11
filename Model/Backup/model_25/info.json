@@ -1,134 +1,75 @@
 {
     "trainer": {
         "path": "model_25",
-        "loss": "dice_ce",
-        "scheduler": "cosine",
-        "epochs": 200,
-        "batch_size": 4,
+        "loss": "bce_balanced",
+        "scheduler": "constant",
+        "epochs": 100,
+        "batch_size": 2,
         "ema": false,
         "trial": 0,
-        "val_iou": 0.7848477959632874,
-        "test_iou": 0.7946776151657104
+        "val_iou": 0.6593855023384094,
+        "test_iou": 0.6139340400695801
     },
     "processing": {
-        "network": "macnn",
-        "dataset": "dataset_zu",
-        "img_size": null,
-        "scaling": "normalize",
-        "lr": 0.001,
-        "loss": "dice_ce",
-        "batch_size": 4,
-        "scheduler": "cosine",
-        "dropout": 0.0,
-        "num_filters": 16,
-        "ema": false,
-        "amp": true,
-        "epochs": 200,
-        "patience": 200,
-        "n_trials": 1,
-        "augmentations": {
-            "n_aug": 1,
-            "contrast": {
-                "prob": 0.2,
-                "gamma": [
-                    0.9,
-                    1.1
-                ]
-            },
-            "rotate90": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "flip": {
-                "prob": 0.2,
-                "axes": [
-                    0,
-                    2
-                ]
-            },
-            "rotate": {
-                "prob": 0.2,
-                "angle": 0.25,
-                "planes": [
-                    [
-                        1,
-                        2
-                    ],
-                    [
-                        0,
-                        1
-                    ]
-                ]
-            },
-            "smooth": {
-                "prob": 0.1,
-                "sigma": [
-                    0.25,
-                    1.5
-                ]
-            },
-            "noise": {
-                "prob": 0.2,
-                "std": 0.03
-            },
-            "crop": {
-                "size": [
-                    96,
-                    96,
-                    96
-                ],
-                "pos": 1,
-                "neg": 1,
-                "overlap": 0.5,
-                "mode": "gaussian"
-            }
+        "network": "resaceunet_grva_v2",
+        "dataset": "dataset_74_wu",
+        "data_filter": {
+            "dataset_74": 110,
+            "dataset_wu": 220
         },
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "dropout": 0.0,
         "trial": 0
     },
     "division": {
         "val_size": 0.047619047619047616,
         "test_size": 0.045454545454545456,
         "n_images": {
-            "total": 220,
-            "train": 200,
-            "val": 10,
-            "test": 10
+            "total": 330,
+            "train": 300,
+            "val": 15,
+            "test": 15
         }
     },
     "model": {
-        "network": "macnn",
+        "network": "resaceunet_grva_v2",
         "img_size": [
-            96,
-            96,
-            96
+            128,
+            128,
+            128
         ],
         "classes": 1,
         "channels": 1,
         "dropout": 0.0,
         "num_filters": 16,
-        "lr": 0.001
+        "lr": 0.0001
     },
     "iou": {
-        "mean": 0.7946776151657104
+        "mean": 0.6139340400695801
     },
     "test": {
-        "dataset_zu": {
-            "tiles": 10,
-            "scaling": "normalize",
-            "accuracy": 0.9830022811889648,
-            "precision": 0.8792248734856031,
-            "recall": 0.8920555094693651,
-            "iou": 0.7946776120331448,
-            "f1": 0.8855937207940926,
-            "auc": 0.9957853955982753,
-            "tp": 1379670,
-            "fp": 189519,
-            "fn": 166949,
-            "tn": 19235382,
-            "timestamp": "27/11/26 17:29:02"
+        "dataset_74_wu": {
+            "tiles": 15,
+            "scaling": "percentile",
+            "accuracy": 0.9645274162292481,
+            "precision": 0.6770422700724469,
+            "recall": 0.8681875091430107,
+            "iou": 0.6139347605790125,
+            "f1": 0.7607925370648295,
+            "auc": 0.9800969108057056,
+            "tp": 1774498,
+            "fp": 846458,
+            "fn": 269413,
+            "tn": 28566911,
+            "timestamp": "04/12/26 07:29:36"
         }
     }
 }

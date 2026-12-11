@@ -29,8 +29,8 @@
 
 ## O que isso muda aqui
 
-- Treinar no `dataset_zu` é treinar no mesmo dado do `dataset_wu`. A diferença é o split: o `1 - Model` sorteia validação e teste pela ordem do `DataBase.csv`, então os 10 + 10 volumes separados aqui são outros que os do `dataset_wu`. Comparar os dois mede o efeito do sorteio, não do dado.
-- A divisão dos autores (treino = 0–199, validação = 200–219, os mesmos 20 em que eles medem o IoU de 0,764) não é usada: o `1 - Model` não tem split fixo.
+- Treinar no `dataset_zu` é treinar no mesmo dado do `dataset_wu`. A diferença é o split: o `Model/1 - Format` sorteia validação e teste pela ordem dos arquivos, então os 10 + 10 volumes separados aqui são outros que os do `dataset_wu`. Comparar os dois mede o efeito do sorteio, não do dado.
+- A divisão dos autores (treino = 0–199, validação = 200–219, os mesmos 20 em que eles medem o IoU de 0,764) não é usada: o `Model/1 - Format` não tem split fixo.
 - Os p01/p99 do conjunto são os mesmos nos dois (−2,648 e 2,693), e os dois `DataBase.csv` têm as mesmas estatísticas, só em outra ordem.
 
 ## Correspondência

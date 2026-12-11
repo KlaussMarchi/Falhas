@@ -1,27 +1,28 @@
 {
     "trainer": {
         "path": "model_6",
-        "loss": "bce_balanced",
-        "scheduler": "constant",
-        "epochs": 100,
+        "loss": "dice_focal",
+        "scheduler": "plateau",
+        "epochs": 200,
         "batch_size": 2,
         "ema": false,
         "trial": 0,
-        "val_iou": 0.6052597761154175,
-        "test_iou": 0.6194793581962585
+        "val_iou": 0.6738781332969666,
+        "test_iou": 0.681668221950531
     },
     "processing": {
-        "network": "macnn",
+        "network": "unet_wu_z",
         "dataset": "dataset_74",
+        "data_filter": null,
         "img_size": null,
         "scaling": "percentile",
-        "lr": 0.0001,
-        "loss": "bce_balanced",
+        "lr": 0.001,
+        "loss": "dice_focal",
         "batch_size": 2,
-        "scheduler": "constant",
+        "scheduler": "plateau",
         "dropout": 0.1,
-        "epochs": 100,
-        "patience": 100,
+        "epochs": 200,
+        "patience": 20,
         "num_filters": 16,
         "trial": 0
     },
@@ -36,7 +37,7 @@
         }
     },
     "model": {
-        "network": "macnn",
+        "network": "unet_wu_z",
         "img_size": [
             128,
             128,
@@ -46,26 +47,26 @@
         "channels": 1,
         "dropout": 0.1,
         "num_filters": 16,
-        "lr": 0.0001
+        "lr": 0.001
     },
     "iou": {
-        "mean": 0.6194793581962585
+        "mean": 0.681668221950531
     },
     "test": {
         "dataset_74": {
             "tiles": 10,
             "scaling": "percentile",
-            "accuracy": 0.9574027061462402,
-            "precision": 0.6600852279819014,
-            "recall": 0.9096751151367536,
-            "iou": 0.6194829435432688,
-            "f1": 0.7650379351176139,
-            "auc": 0.98250306955122,
-            "tp": 1454344,
-            "fp": 748923,
-            "fn": 144407,
-            "tn": 18623846,
-            "timestamp": "25/11/26 07:11:24"
+            "accuracy": 0.9712544918060303,
+            "precision": 0.8139925391957061,
+            "recall": 0.807443435531862,
+            "iou": 0.6816682138711903,
+            "f1": 0.810704761198993,
+            "auc": 0.9838136583613143,
+            "tp": 1290901,
+            "fp": 294987,
+            "fn": 307850,
+            "tn": 19077782,
+            "timestamp": "25/11/26 20:18:48"
         }
     }
 }

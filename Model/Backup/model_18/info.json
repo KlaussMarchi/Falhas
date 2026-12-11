@@ -1,0 +1,75 @@
+{
+    "trainer": {
+        "path": "model_18",
+        "loss": "bce_balanced",
+        "scheduler": "constant",
+        "epochs": 100,
+        "batch_size": 2,
+        "ema": false,
+        "trial": 0,
+        "val_iou": 0.715839684009552,
+        "test_iou": 0.6642180681228638
+    },
+    "processing": {
+        "network": "faultseg_plus",
+        "dataset": "dataset_74_wu",
+        "data_filter": {
+            "dataset_74": 110,
+            "dataset_wu": 220
+        },
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "dropout": 0.0,
+        "trial": 0
+    },
+    "division": {
+        "val_size": 0.047619047619047616,
+        "test_size": 0.045454545454545456,
+        "n_images": {
+            "total": 330,
+            "train": 300,
+            "val": 15,
+            "test": 15
+        }
+    },
+    "model": {
+        "network": "faultseg_plus",
+        "img_size": [
+            128,
+            128,
+            128
+        ],
+        "classes": 1,
+        "channels": 1,
+        "dropout": 0.0,
+        "num_filters": 16,
+        "lr": 0.0001
+    },
+    "iou": {
+        "mean": 0.6642180681228638
+    },
+    "test": {
+        "dataset_74_wu": {
+            "tiles": 15,
+            "scaling": "percentile",
+            "accuracy": 0.9706978797912598,
+            "precision": 0.7222421593581879,
+            "recall": 0.8921004877413938,
+            "iou": 0.664219188900817,
+            "f1": 0.7982352244592497,
+            "auc": 0.985608724569657,
+            "tp": 1823374,
+            "fp": 701228,
+            "fn": 220537,
+            "tn": 28712141,
+            "timestamp": "01/12/26 12:17:15"
+        }
+    }
+}

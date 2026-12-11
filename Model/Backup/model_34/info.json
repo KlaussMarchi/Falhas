@@ -1,0 +1,75 @@
+{
+    "trainer": {
+        "path": "model_34",
+        "loss": "bce_balanced",
+        "scheduler": "constant",
+        "epochs": 100,
+        "batch_size": 2,
+        "ema": false,
+        "trial": 0,
+        "val_iou": 0.6493918299674988,
+        "test_iou": 0.5811647176742554
+    },
+    "processing": {
+        "network": "dbrnet_v2",
+        "dataset": "dataset_marlim_wu",
+        "data_filter": {
+            "dataset_marlim": 110,
+            "dataset_wu": 220
+        },
+        "img_size": null,
+        "scaling": "percentile",
+        "lr": 0.0001,
+        "loss": "bce_balanced",
+        "batch_size": 2,
+        "scheduler": "constant",
+        "dropout": 0.0,
+        "epochs": 100,
+        "patience": 100,
+        "num_filters": 16,
+        "trial": 0,
+        "database": "Dataset/mixes/dataset_marlim_wu.csv"
+    },
+    "division": {
+        "seed": 42,
+        "n_images": {
+            "total": 330,
+            "train": 300,
+            "val": 15,
+            "test": 15
+        }
+    },
+    "model": {
+        "network": "dbrnet_v2",
+        "img_size": [
+            128,
+            128,
+            128
+        ],
+        "classes": 1,
+        "channels": 1,
+        "dropout": 0.0,
+        "num_filters": 16,
+        "lr": 0.0001
+    },
+    "iou": {
+        "mean": 0.5811647176742554
+    },
+    "test": {
+        "dataset_marlim_wu": {
+            "tiles": 15,
+            "scaling": "percentile",
+            "accuracy": 0.9716053644816081,
+            "precision": 0.6361541252985358,
+            "recall": 0.8705161387748508,
+            "iou": 0.5811622466544532,
+            "f1": 0.7351076689114248,
+            "auc": 0.9772022889066746,
+            "tp": 1239393,
+            "fp": 708866,
+            "fn": 184352,
+            "tn": 29324669,
+            "timestamp": "11/12/26 03:36:30"
+        }
+    }
+}

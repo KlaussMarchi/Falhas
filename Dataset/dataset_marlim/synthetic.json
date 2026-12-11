@@ -3,7 +3,7 @@
     "seed": 20261205,
     "regions": {
         "raso": {
-            "n_images": 130,
+            "n_images": 591,
             "output": "original/raso",
             "params": {
                 "ampCurve": [
@@ -169,7 +169,7 @@
             }
         },
         "fundo": {
-            "n_images": 57,
+            "n_images": 258,
             "output": "original/fundo",
             "params": {
                 "ampCurve": [
@@ -335,7 +335,7 @@
             }
         },
         "brilhante": {
-            "n_images": 33,
+            "n_images": 151,
             "output": "original/brilhante",
             "params": {
                 "ampCurve": [

@@ -965,13 +965,13 @@ class Viewer3D:
     PART     = 32_000_000
 
     def __init__(self, seismic, cache, origin=(0, 0, 0), floor=0.05):
-        self.shape  = tuple(int(n) for n in seismic.shape)
-        self.origin = [int(o) for o in origin]
-        self.floor  = floor
-        self.cache  = cache
-        self.parts  = self.writeSeismic(seismic)
-        self.layers = []
-        self.expert = None
+        self.seismic = seismic
+        self.shape   = tuple(int(n) for n in seismic.shape)
+        self.origin  = [int(o) for o in origin]
+        self.floor   = floor
+        self.cache   = cache
+        self.layers  = []
+        self.expert  = None
 
     # PARTES DA SÍSMICA EM cache, AO LONGO DO EIXO DAS INLINES; REGRAVA SE O shape OU A AMOSTRA DE CONFERÊNCIA MUDOU
     def writeSeismic(self, seismic):
@@ -984,9 +984,11 @@ class Viewer3D:
             return names
 
         os.makedirs(self.cache, exist_ok=True)
+
         for k, name in enumerate(names):
             block = np.round(np.clip(np.asarray(seismic[k * step:(k + 1) * step], np.float32), 0, 1) * 255).astype(np.uint8)
             open(f'{self.cache}/{name}', 'w').write(f"(window.V3D_SEISMIC = window.V3D_SEISMIC || {{}})[{k}] = '{self.encode(block)}';\n")
+
         json.dump(check, open(meta, 'w'))
         return names
 
@@ -1018,12 +1020,13 @@ class Viewer3D:
     def save(self, path, title, subtitle='', meta=None, start=None, threshold=0.5):
         folder  = os.path.dirname(os.path.abspath(path))
         rel     = lambda target: os.path.relpath(os.path.abspath(target), folder).replace(os.sep, '/')
+        parts   = self.writeSeismic(self.seismic)
         layers  = [{**layer, 'src': rel(layer['src']) if layer['src'] else None} for layer in self.layers]
-        payload = {'title': title, 'subtitle': subtitle, 'shape': list(self.shape), 'origin': self.origin, 'meta': meta or {}, 'threshold': threshold, 'floor': self.floor, 'start': list(start) if start else None, 'seismic': [rel(f'{self.cache}/{n}') for n in self.parts], 'expert': self.expert, 'layers': layers}
+        payload = {'title': title, 'subtitle': subtitle, 'shape': list(self.shape), 'origin': self.origin, 'meta': meta or {}, 'threshold': threshold, 'floor': self.floor, 'start': list(start) if start else None, 'seismic': [rel(f'{self.cache}/{n}') for n in parts], 'expert': self.expert, 'layers': layers}
         html    = open(self.TEMPLATE, encoding='utf-8').read().replace('__TITLE__', title[:60]).replace('__PAYLOAD__', json.dumps(payload, ensure_ascii=False).replace('</', '<\\/'))
         os.makedirs(folder, exist_ok=True)
         open(path, 'w', encoding='utf-8').write(html)
-        return f'{path}: {os.path.getsize(path) / 1e6:.1f} MB, volume {list(self.shape)} em resolução cheia, sísmica em {len(self.parts)} parte(s) de {rel(self.cache)}'
+        return f'{path}: {os.path.getsize(path) / 1e6:.1f} MB, volume {list(self.shape)} em resolução cheia, sísmica em {len(parts)} parte(s) de {rel(self.cache)}'
 
 
 # RESUMO DO MODELO PELO INFO.JSON, COM A JANELA DE TREINO NO RÓTULO

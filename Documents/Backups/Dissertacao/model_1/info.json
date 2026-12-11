@@ -13,6 +13,7 @@
     "processing": {
         "network": "resaceunet_zu",
         "dataset": "dataset_zu",
+        "data_filter": null,
         "img_size": null,
         "scaling": "standardize",
         "lr": 0.001,

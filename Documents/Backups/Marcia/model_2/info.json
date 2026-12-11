@@ -12,6 +12,7 @@
     "processing": {
         "network": "dbrnet",
         "dataset": "dataset_wu",
+        "data_filter": null,
         "img_size": null,
         "scaling": "percentile",
         "lr": 0.001,

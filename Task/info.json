@@ -1,15 +1,21 @@
 {
-    "network": "unet_wu_z",
-    "dataset": "dataset_marlim",
+    "network": "resaceunet_grva_v2",
+    "dataset": "dataset_marlim_74",
+    "data_filter": {
+        "dataset_marlim": 220,
+        "dataset_wu": 220,
+        "dataset_74": 220
+    },
     "img_size": null,
     "scaling": "percentile",
     "lr": 0.0001,
     "loss": "bce_balanced",
     "batch_size": 2,
     "scheduler": "constant",
-    "dropout": 0.0,
     "epochs": 100,
     "patience": 100,
     "num_filters": 16,
-    "trial": 0
+    "dropout": 0.0,
+    "trial": 0,
+    "database": "Dataset/mixes/dataset_marlim_74.csv"
 }

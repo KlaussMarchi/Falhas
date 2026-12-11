@@ -2,17 +2,17 @@
     "model": "model_12",
     "block": "f3",
     "inline": null,
-    "tiles": 1320,
+    "tiles": 96,
     "tile_shape": [
         128,
         128,
         128
     ],
     "img_size": [
-        128,
-        128,
-        128
+        96,
+        96,
+        96
     ],
     "overlap": 0.25,
-    "windows_per_tile": 1
+    "windows_per_tile": 8
 }

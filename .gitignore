@@ -9,8 +9,11 @@
 *.pkl
 *.png
 Documents/
-Synthetic/files/
+Synthetic/SyntheticWU/files/
 Blocks/*/files/cache/view3d/
 **/view3d.html
 Validation/
-MarlimSynthetic/files/
+Synthetic/SyntheticMarlim/files/
+
+# CONFIGURAÇÃO LOCAL DO CLAUDE CODE (A TRAVA DO Validation/, QUE TAMBÉM É LOCAL)
+.claude/settings.local.json
